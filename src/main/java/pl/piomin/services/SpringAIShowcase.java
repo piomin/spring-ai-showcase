@@ -4,7 +4,7 @@ import io.micrometer.observation.ObservationRegistry;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import pl.piomin.services.functions.wallet.WalletRepository;
 import pl.piomin.services.tools.StockTools;
 import pl.piomin.services.tools.WalletTools;
@@ -17,13 +17,13 @@ public class SpringAIShowcase {
     }
 
     @Bean
-    public RestTemplate restTemplate() {
-        return new RestTemplate();
+    public RestClient restClient(RestClient.Builder builder) {
+        return builder.build();
     }
 
     @Bean
-    public StockTools stockTools() {
-        return new StockTools(restTemplate());
+    public StockTools stockTools(RestClient restClient) {
+        return new StockTools(restClient);
     }
 
     @Bean

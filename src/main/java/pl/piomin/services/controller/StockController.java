@@ -21,7 +21,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import pl.piomin.services.functions.stock.api.DailyStockData;
 import pl.piomin.services.functions.stock.api.Stock;
 import pl.piomin.services.functions.stock.api.StockData;
@@ -37,7 +37,7 @@ public class StockController {
     private final static Logger LOG = LoggerFactory.getLogger(StockController.class);
     private final ChatClient chatClient;
     private final RewriteQueryTransformer.Builder rqtBuilder;
-    private final RestTemplate restTemplate;
+    private final RestClient restClient;
     private final VectorStore store;
 
     @Value("${STOCK_API_KEY:none}")
@@ -45,24 +45,25 @@ public class StockController {
 
     public StockController(ChatClient.Builder chatClientBuilder,
                            @Autowired(required = false) VectorStore store,
-                           RestTemplate restTemplate) {
+                           RestClient restClient) {
         this.chatClient = chatClientBuilder
                 .defaultAdvisors(new SimpleLoggerAdvisor())
                 .build();
         this.rqtBuilder = RewriteQueryTransformer.builder()
                 .chatClientBuilder(chatClientBuilder);
         this.store = store;
-        this.restTemplate = restTemplate;
+        this.restClient = restClient;
     }
 
     @GetMapping("/load-data")
     void load() throws JsonProcessingException {
         final List<String> companies = List.of("AAPL", "MSFT", "GOOG", "AMZN", "META", "NVDA");
         for (String company : companies) {
-            StockData data = restTemplate.getForObject("https://api.twelvedata.com/time_series?symbol={0}&interval=1day&outputsize=10&apikey={1}",
-                    StockData.class,
-                    company,
-                    apiKey);
+            StockData data = restClient.get()
+                    .uri("https://api.twelvedata.com/time_series?symbol={0}&interval=1day&outputsize=10&apikey={1}",
+                            company, apiKey)
+                    .retrieve()
+                    .body(StockData.class);
             if (data != null && data.getValues() != null) {
                 var list = data.getValues().stream().map(DailyStockData::getClose).toList();
                 var doc = Document.builder()
