@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.2</version>
+        <version>4.2.0</version>
         <relativePath/>
     </parent>
 
@@ -16,7 +16,7 @@
     <version>1.0-SNAPSHOT</version>
 
     <properties>
-        <java.version>21</java.version>
+        <java.version>25</java.version>
         <spring-ai.version>2.1.0</spring-ai.version>
         <sonar.projectKey>piomin_spring-ai-showcase</sonar.projectKey>
         <sonar.organization>piomin</sonar.organization>
@@ -124,10 +124,6 @@
                     <groupId>org.springframework.ai</groupId>
                     <artifactId>spring-ai-starter-vector-store-pinecone</artifactId>
                 </dependency>
-<!--                <dependency>-->
-<!--                    <groupId>org.springframework.ai</groupId>-->
-<!--                    <artifactId>spring-ai-azure-cosmos-db-store-spring-boot-starter</artifactId>-->
-<!--                </dependency>-->
             </dependencies>
         </profile>
         <profile>
