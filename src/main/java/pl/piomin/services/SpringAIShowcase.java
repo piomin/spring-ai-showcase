@@ -1,18 +1,11 @@
 package pl.piomin.services;
 
 import io.micrometer.observation.ObservationRegistry;
-import org.springframework.ai.tool.ToolCallback;
-import org.springframework.ai.tool.function.FunctionToolCallback;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.client.RestTemplate;
-import pl.piomin.services.functions.stock.StockRequest;
-import pl.piomin.services.functions.stock.StockResponse;
-import pl.piomin.services.functions.stock.StockService;
 import pl.piomin.services.functions.wallet.WalletRepository;
-import pl.piomin.services.functions.wallet.WalletResponse;
-import pl.piomin.services.functions.wallet.WalletService;
 import pl.piomin.services.tools.StockTools;
 import pl.piomin.services.tools.WalletTools;
 
@@ -21,22 +14,6 @@ public class SpringAIShowcase {
 
     public static void main(String[] args) {
         SpringApplication.run(SpringAIShowcase.class, args);
-    }
-
-    @Bean
-    public ToolCallback numberOfShares(WalletRepository walletRepository) {
-        return FunctionToolCallback.builder("numberOfShares", new WalletService(walletRepository))
-                .description("Number of shares for each company in my portfolio")
-                .inputType(Void.class)
-                .build();
-    }
-
-    @Bean
-    public ToolCallback latestStockPrices() {
-        return FunctionToolCallback.builder("latestStockPrices", new StockService(restTemplate()))
-                .description("Latest stock prices")
-                .inputType(StockRequest.class)
-                .build();
     }
 
     @Bean
